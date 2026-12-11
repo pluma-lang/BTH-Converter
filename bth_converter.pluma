@@ -1,0 +1,229 @@
+function reverse with s
+    let buf be ''
+    let len be length s
+
+    foreach i in range from 0 to len then
+        buf is buf + (len-i-1) from s
+
+    return buf
+
+function bin_add_one with bin
+    let res be ''
+    let carry be true
+
+    foreach c in reverse with bin then
+        if carry and c == '0' then
+            res is '1' + res
+            carry is false
+        else
+            if carry then
+                res is '0' + res
+            else
+                res is c + res
+
+    if carry then
+        res is '1' + res
+
+    return res
+
+function to_bin with n
+    let res be ''
+    while n != 0 then
+        let rem be n % 2
+
+        res is res + string rem
+
+        n is n//2
+
+    return reverse with res
+
+function to_2s_compl with n, bits
+    if n >= 0 then
+        let bin be to_bin with n
+
+        while length bin < bits then
+            bin is '0' + bin
+
+        return bin
+
+    let bin be to_bin with -n
+
+    let inverted be ''
+
+    while length bin < bits then
+        bin is '0' + bin
+
+    foreach c in bin then
+        if c == '0' then
+            inverted is inverted + '1'
+        else
+            inverted is inverted + '0'
+
+    return bin_add_one with inverted
+
+function to_dec_2s_compl with n_bin
+    if 0 from n_bin != '0' then
+        let compl be -2^((length n_bin) - 1)
+    else
+        let compl be 0
+
+    let sum be compl
+    let n_without_compl be slice n_bin from 1 to length n_bin
+
+    n_without_compl is reverse with n_without_compl
+    foreach i in range from 0 to length n_without_compl then
+        if i from n_without_compl == '1' then
+            sum is sum + 2^i
+        else
+            continue
+
+    return sum
+
+function to_dec with b
+    b is reverse with b
+    let positions be list with nothing
+    foreach c in b then
+        append c to positions
+
+    let sum be 0
+
+    foreach i in range from 0 to length positions then
+        if i from positions == '1' then
+            sum is sum + 2^i
+        else
+            continue
+
+    return sum
+
+function bin_to_hex with n_bin
+    let num be n_bin
+    let len be length n_bin
+
+    let res be ''
+
+    if len % 4 != 0 then
+        while len % 4 != 0 then
+            num is '0' + num
+            len is len + 1
+
+    let i be 0
+    while i < len then
+        let to_conv be slice num from i to (i+4)
+        let dec be to_dec with to_conv
+
+        if dec == 10 then
+            res is res + 'A'
+            i is i+4
+            continue
+        if dec == 11 then
+            res is res + 'B'
+            i is i+4
+            continue
+        if dec == 12 then
+            res is res + 'C'
+            i is i+4
+            continue
+        if dec == 13 then
+            res is res + 'D'
+            i is i+4
+            continue
+        if dec == 14 then
+            res is res + 'E'
+            i is i+4
+            continue
+        if dec == 15 then
+            res is res + 'F'
+            i is i+4
+            continue
+
+        res is res + string dec
+        i is i+4
+
+    return res
+
+function hex_to_bin with n_hex
+    let res be ''
+
+    let current_num be 0
+    foreach c in n_hex then
+        if c == 'A' then
+            current_num is 10
+            res is res + (to_bin with current_num)
+            continue
+        if c == 'B' then
+            current_num is 11
+            res is res + (to_bin with current_num)
+            continue
+        if c == 'C' then
+            current_num is 12
+            res is res + (to_bin with current_num)
+            continue
+        if c == 'D' then
+            current_num is 13
+            res is res + (to_bin with current_num)
+            continue
+        if c == 'E' then
+            current_num is 14
+            res is res + (to_bin with current_num)
+            continue
+        if c == 'F' then
+            current_num is 15
+            res is res + (to_bin with current_num)
+            continue
+
+        current_num is number c
+        let current_bin be to_bin with current_num
+        let len_cb be length current_bin
+
+        if len_cb % 4 == 0 then
+            res is res + current_bin
+        else
+            while len_cb % 4 != 0 then
+                current_bin is '0' + current_bin
+                len_cb is len_cb + 1
+
+            res is res + current_bin
+
+
+    return res
+
+while true then
+    print "Do you want to convert:"
+    print "0. Exit"
+    print "1. Decimal to binary"
+    print "2. Binary to decimal"
+    print "3. Decimal to two's complement"
+    print "4. Two's complement to decimal"
+    print "5. Binary to hexadecimal"
+    print "6. Hexadecimal to binary"
+    let choice be number input ">> "
+
+    if choice == 1 then
+        let num be number input "Enter a number: "
+        print to_bin with num
+
+    if choice == 2 then
+        let bin be input "Enter a binary number: "
+        print to_dec with bin
+
+    if choice == 3 then
+        let num be number input "Enter a number: "
+        let bits be number input "Enter the number of bits: "
+        print to_2s_compl with num, bits
+
+    if choice == 4 then
+        let num be input "Enter a two's complement binary number: "
+        print to_dec_2s_compl with num
+
+    if choice == 5 then
+        let num be input "Enter a binary number: "
+        print bin_to_hex with num
+
+    if choice == 6 then
+        let num be input "Enter a hexadecimal number: "
+        print hex_to_bin with num
+
+    if choice == 0 then
+        break
+
+    print nothing
